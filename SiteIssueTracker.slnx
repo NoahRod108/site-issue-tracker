@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SiteIssueTracker.Api/SiteIssueTracker.Api.csproj" />
+    <Project Path="src/SiteIssueTracker.Contracts/SiteIssueTracker.Contracts.csproj" />
+    <Project Path="src/SiteIssueTracker.Web/SiteIssueTracker.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SiteIssueTracker.Tests/SiteIssueTracker.Tests.csproj" />
+  </Folder>
+</Solution>

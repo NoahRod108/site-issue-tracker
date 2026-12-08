@@ -1,7 +1,104 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@using SiteIssueTracker.Contracts
+@using SiteIssueTracker.Web.Services
+@inject IssueApiClient Api
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Site Issue Tracker</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Site Issue Tracker</h1>
 
-Welcome to your new app.
+@if (_error is not null)
+{
+    <p role="alert" style="color:#b42318">@_error</p>
+}
+
+<h2>Log an issue</h2>
+<EditForm Model="_newIssue" OnValidSubmit="CreateAsync">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <p><label>Title <InputText @bind-Value="_newIssue.Title" /></label></p>
+    <p><label>Location <InputText @bind-Value="_newIssue.Location" /></label></p>
+    <button type="submit">Add issue</button>
+</EditForm>
+
+<h2>Issues</h2>
+<table>
+    <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Title</th>
+            <th scope="col">Location</th>
+            <th scope="col">Status</th>
+            <th scope="col">Move to</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var issue in _issues)
+        {
+            <tr>
+                <td>@issue.Id</td>
+                <td>@issue.Title</td>
+                <td>@issue.Location</td>
+                <td>@issue.Status</td>
+                <td>
+                    @foreach (var status in Enum.GetValues<IssueStatus>().Where(s => s != issue.Status))
+                    {
+                        <button type="button" @onclick="() => ChangeStatusAsync(issue.Id, status)">@status</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2>Summary</h2>
+<table>
+    <thead>
+        <tr><th scope="col">Status</th><th scope="col">Issues</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var row in _summary)
+        {
+            <tr><td>@row.Status</td><td>@row.IssueCount</td></tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private CreateIssueRequest _newIssue = new();
+    private List<IssueDto> _issues = [];
+    private List<StatusSummaryRow> _summary = [];
+    private string? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _issues = await Api.GetIssuesAsync();
+            _summary = await Api.GetSummaryAsync();
+        }
+        catch (HttpRequestException ex)
+        {
+            _error = $"Could not reach the API: {ex.Message}";
+        }
+    }
+
+    private async Task CreateAsync()
+    {
+        _error = await Api.CreateIssueAsync(_newIssue);
+        if (_error is null)
+        {
+            _newIssue = new();
+            await LoadAsync();
+        }
+    }
+
+    private async Task ChangeStatusAsync(int id, IssueStatus status)
+    {
+        _error = await Api.ChangeStatusAsync(id, status);
+        await LoadAsync();
+    }
+}

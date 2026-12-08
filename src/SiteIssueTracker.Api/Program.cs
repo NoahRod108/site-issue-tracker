@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SiteIssueTracker.Api.Data;
+using Microsoft.AspNetCore.Authorization;
+using SiteIssueTracker.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,10 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
         ?? throw new InvalidOperationException("Connection string 'IssueTracker' is not configured.")));
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddAuthentication().AddJwtBearer();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(Policies.CanEdit, policy => policy.RequireRole(Roles.Contributor))
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -22,7 +28,7 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Site Issue Tracker v1"));
 
     using var scope = app.Services.CreateScope();
@@ -30,6 +36,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

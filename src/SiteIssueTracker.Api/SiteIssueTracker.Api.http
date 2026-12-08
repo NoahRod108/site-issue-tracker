@@ -1,0 +1,26 @@
+# For more info on HTTP files go to https://aka.ms/vs/httpfile
+@baseUrl = https://localhost:7101
+@token = PASTE_TOKEN_HERE
+@viewer = PASTE_VIEWER_TOKEN_HERE
+
+### No Token: expect 401
+GET {{baseUrl}}/api/v1/issues
+
+###Viewer can read: expect 200
+GET {{baseUrl}}/api/v1/issues
+Authorization: Bearer {{viewer}}
+
+### Viewer cannot create: expect 403
+POST {{baseUrl}}/api/v1/issues
+Authorization: Bearer {{viewer}}
+Content-Type: application/json{
+  title: "Should be refused"
+}
+
+### Contributor creates: expect 201
+POST {{baseUrl}}/api/v1/issues
+Authorization: Bearer {{token}}
+Content-Type: application/json
+{
+  "title": "Chair Broken", "Location": "Basement Room 301"
+}

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SiteIssueTracker.Api.Data;
 using SiteIssueTracker.Api.Domain;
 using SiteIssueTracker.Contracts;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SiteIssueTracker.Api.Controllers;
 
@@ -24,6 +25,7 @@ public sealed class IssuesController(AppDbContext db, TimeProvider clock) : Cont
     /// <response code="201">Created.</response>
     /// <response code="400">The request failed validation.</response>
     [HttpPost]
+    [Authorize(Policy = Policies.CanEdit)]
     [ProducesResponseType<IssueDto>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IssueDto>> Create(CreateIssueRequest request, CancellationToken cancellationToken)
@@ -40,6 +42,7 @@ public sealed class IssuesController(AppDbContext db, TimeProvider clock) : Cont
     /// <response code="404">No issue has that id.</response>
     /// <response code="422">That move is not allowed from the current status.</response>
     [HttpPatch("{id:int}/status")]
+    [Authorize(Policy = Policies.CanEdit)]
     [ProducesResponseType<IssueDto>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]

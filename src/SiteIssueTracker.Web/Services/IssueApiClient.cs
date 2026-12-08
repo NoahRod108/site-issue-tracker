@@ -4,14 +4,19 @@ using SiteIssueTracker.Contracts;
 
 namespace SiteIssueTracker.Web.Services;
 
+/// <summary>
+/// A client for interacting with the issue API.
+/// </summary>
 public sealed class IssueApiClient(HttpClient http)
 {
+    // Default constructor for DI
     public async Task<List<IssueDto>> GetIssuesAsync() =>
         await http.GetFromJsonAsync<List<IssueDto>>("api/v1/issues") ?? [];
 
     public async Task<List<StatusSummaryRow>> GetSummaryAsync() =>
         await http.GetFromJsonAsync<List<StatusSummaryRow>>("api/v1/reports/status-summary") ?? [];
 
+    // The following methods return a string error message if the request fails, or null if it succeeds.
     public async Task<string?> CreateIssueAsync(CreateIssueRequest request)
     {
         using var response = await http.PostAsJsonAsync("api/v1/issues", request);

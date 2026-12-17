@@ -77,8 +77,15 @@
     {
         try
         {
-            _issues = await Api.GetIssuesAsync();
-            _summary = await Api.GetSummaryAsync();
+            var issuesTask = Api.GetIssuesAsync();
+            var summaryTask = Api.GetSummaryAsync();
+
+            await Task.WhenAll(issuesTask, summaryTask);
+
+            // _issues = await Api.GetIssuesAsync();
+            // _summary = await Api.GetSummaryAsync();
+            _issues = issuesTask.Result;
+            _summary = summaryTask.Result;
         }
         catch (HttpRequestException ex)
         {

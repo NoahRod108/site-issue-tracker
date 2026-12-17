@@ -13,7 +13,7 @@ Content-Type: application/json{
   title: "Should be refused"
 }
 
-###Viewer can read: expect 200
+### Viewer can read: expect 200
 GET {{baseUrl}}/api/v1/issues
 Authorization: Bearer {{viewer}}
 

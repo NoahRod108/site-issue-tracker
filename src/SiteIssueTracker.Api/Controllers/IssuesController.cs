@@ -21,6 +21,18 @@ public sealed class IssuesController(AppDbContext db, TimeProvider clock) : Cont
             .Select(i => new IssueDto(i.Id, i.Title, i.Location, i.Status, i.CreatedBy, i.CreatedAt, i.UpdatedAt))
             .ToListAsync(cancellationToken);
 
+    [HttpGet("api/v1/issues/{id}")]
+    [ProducesResponseType<IssueDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IssueDto>> Get(int id, CancellationToken cancellationToken)
+    {
+        var issue = await db.Issues
+            .AsNoTracking()
+            .FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
+
+        return issue is null ? NotFound() : Ok(ToDto(issue));
+    }
+
     /// <summary>Logs a new issue. It starts Open.</summary>
     /// <response code="201">Created.</response>
     /// <response code="400">The request failed validation.</response>
